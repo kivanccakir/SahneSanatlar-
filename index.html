@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ODTÜ KKK - 15. Sahne Sanatları Şenliği</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        crimson: {
+                            deepest: '#0d0002',
+                            deep: '#1f0003',
+                            rich: '#4a0009',
+                        },
+                        gold: {
+                            light: '#f3e5ab',
+                            base: '#d4af37',
+                            bronze: '#9e7c1c',
+                        },
+                        cream: '#f8f1e5'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body {
+            background-color: #0b0503;
+            color: #f8f1e5;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* =========================================================
+           1. PERDE SİSTEMİ (KAPALI -> AÇIK)
+        ========================================================= */
+        .curtain-stage-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .curtain-panel {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 51%;
+            pointer-events: auto;
+            cursor: pointer;
+            background-color: #1f0003;
+            background-image:
+                linear-gradient(180deg, rgba(13, 0, 2, 0.78) 0%, rgba(20, 0, 3, 0.14) 26%, rgba(20, 0, 3, 0.18) 72%, rgba(13, 0, 2, 0.88) 100%),
+                repeating-linear-gradient(
+                    90deg,
+                    #140002 0px,
+                    #2b0004 16px,
+                    #4a0009 32px,
+                    #63000d 46px,
+                    #4a0009 60px,
+                    #2b0004 74px,
+                    #1f0003 88px,
+                    #140002 100px
+                );
+            box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.9);
+            transition:
+                transform 2.0s cubic-bezier(0.25, 0.8, 0.25, 1),
+                opacity 1.3s cubic-bezier(0.25, 0.8, 0.25, 1) 0.2s;
+            will-change: transform, opacity;
+        }
+
+        .curtain-panel-left {
+            left: 0;
+            border-right: 1px solid rgba(212, 175, 55, 0.28);
+            box-shadow: inset -28px 0 60px rgba(0, 0, 0, 0.94), 8px 0 32px rgba(0, 0, 0, 0.85);
+        }
+
+        .curtain-panel-right {
+            right: 0;
+            border-left: 1px solid rgba(212, 175, 55, 0.28);
+            box-shadow: inset 28px 0 60px rgba(0, 0, 0, 0.94), -8px 0 32px rgba(0, 0, 0, 0.85);
+        }
+
+        body.curtains-open .curtain-panel-left {
+            transform: translateX(-100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+        body.curtains-open .curtain-panel-right {
+            transform: translateX(100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .seam-glow {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 38px;
+            transform: translateX(-50%);
+            background: radial-gradient(ellipse at center, rgba(243, 229, 171, 0.48) 0%, rgba(212, 175, 55, 0.14) 50%, transparent 82%);
+            z-index: 41;
+            pointer-events: none;
+            transition: opacity 0.9s ease;
+        }
+        body.curtains-open .seam-glow {
+            opacity: 0;
+        }
+
+        /* =========================================================
+           2. AÇIK HALDE YANLARDA KALAN KAVİSLİ TOPLANMIŞ PERDELER
+              Mobilde incecik kenar çerçevesi (max-width: 768px)
+        ========================================================= */
+        .draped-curtain {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            width: clamp(22px, 5vw, 38px);
+            z-index: 30;
+            pointer-events: none;
+            opacity: 0;
+            transition:
+                transform 2.0s cubic-bezier(0.25, 0.8, 0.25, 1),
+                opacity 1.1s cubic-bezier(0.25, 0.8, 0.25, 1);
+            will-change: transform, opacity;
+        }
+
+        @media (min-width: 769px) {
+            .draped-curtain {
+                width: clamp(110px, 14vw, 220px);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .draped-curtain {
+                width: clamp(180px, 19vw, 280px);
+            }
+        }
+
+        .draped-curtain-left {
+            left: 0;
+            transform: translateX(-32%) scaleX(1.12);
+            transform-origin: left center;
+        }
+
+        .draped-curtain-right {
+            right: 0;
+            transform: translateX(32%) scaleX(1.12);
+            transform-origin: right center;
+        }
+
+        body.curtains-open .draped-curtain {
+            opacity: 1;
+            transform: translateX(0) scaleX(1);
+        }
+
+        .tieback-group {
+            opacity: 0;
+            transform: scale(0.92);
+            transform-origin: center;
+            transition: opacity 0.9s ease 0.8s, transform 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.8s;
+        }
+        body.curtains-open .tieback-group {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* =========================================================
+           3. KAPALI PERDE KARŞILAMA KATMANI
+        ========================================================= */
+        .curtain-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            background: radial-gradient(circle at center, rgba(13, 0, 2, 0.56) 0%, transparent 66%);
+            transition: opacity 0.8s ease, visibility 0.8s ease, transform 1.1s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        body.curtains-open .curtain-overlay {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: scale(1.05);
+        }
+
+        .btn-gold-outline {
+            background: linear-gradient(135deg, rgba(74, 0, 9, 0.88) 0%, rgba(20, 0, 2, 0.94) 100%);
+            border: 1.5px solid #d4af37;
+            color: #f3e5ab;
+            box-shadow: 0 0 26px rgba(212, 175, 55, 0.3), inset 0 0 14px rgba(212, 175, 55, 0.16);
+            transition: transform 0.25s ease, box-shadow 0.35s ease, background 0.35s ease;
+        }
+        .btn-gold-outline:hover {
+            box-shadow: 0 0 36px rgba(243, 229, 171, 0.55), inset 0 0 18px rgba(243, 229, 171, 0.28);
+            background: linear-gradient(135deg, #d4af37 0%, #9e7c1c 100%);
+            color: #0d0002;
+        }
+
+        /* =========================================================
+           4. AYDINLIK SAHNE, SPOT IŞIĞI & AHŞAP SAHNE ZEMİNİ
+        ========================================================= */
+        .stage-backdrop {
+            position: relative;
+            background-color: transparent;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .stage-spotlight {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            background-color: #2c1407;
+            background-image:
+                conic-gradient(
+                    from 180deg at 50% -8%,
+                    transparent 132deg,
+                    rgba(255, 220, 125, 0.28) 158deg,
+                    rgba(255, 236, 170, 0.62) 174deg,
+                    rgba(255, 245, 200, 0.78) 180deg,
+                    rgba(255, 236, 170, 0.62) 186deg,
+                    rgba(255, 220, 125, 0.28) 202deg,
+                    transparent 228deg
+                ),
+                radial-gradient(ellipse 85% 65% at 50% 24%, rgba(255, 205, 105, 0.52) 0%, rgba(205, 130, 48, 0.36) 44%, rgba(88, 40, 14, 0.42) 78%, rgba(36, 14, 6, 0.85) 100%),
+                linear-gradient(180deg, #3b1c0a 0%, #6e3b16 42%, #8c4f1e 66%, #3c1c0b 100%);
+            opacity: 0.25;
+            transition: opacity 1.8s cubic-bezier(0.25, 0.8, 0.25, 1) 0.15s;
+        }
+        body.curtains-open .stage-spotlight {
+            opacity: 1;
+        }
+
+        .stage-floor-container {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 36vh;
+            min-height: 210px;
+            z-index: 2;
+            pointer-events: none;
+            perspective: 460px;
+            overflow: hidden;
+            opacity: 0;
+            transition: opacity 1.6s cubic-bezier(0.25, 0.8, 0.25, 1) 0.25s;
+        }
+        body.curtains-open .stage-floor-container {
+            opacity: 1;
+        }
+
+        .stage-floor-surface {
+            position: absolute;
+            left: -40%;
+            right: -40%;
+            bottom: -10%;
+            height: 135%;
+            transform: rotateX(64deg);
+            transform-origin: bottom center;
+            background-color: #7a451f;
+            background-image:
+                radial-gradient(ellipse 52% 68% at 50% 35%, rgba(255, 226, 140, 0.72) 0%, rgba(214, 138, 52, 0.42) 38%, rgba(48, 21, 8, 0.55) 85%),
+                repeating-linear-gradient(
+                    90deg,
+                    rgba(32, 13, 4, 0.85) 0px,
+                    rgba(32, 13, 4, 0.85) 3px,
+                    rgba(180, 110, 48, 0.22) 3px,
+                    rgba(140, 82, 32, 0.12) 48px,
+                    rgba(58, 26, 10, 0.35) 96px
+                ),
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(28, 11, 3, 0.58) 0px,
+                    rgba(28, 11, 3, 0.58) 3px,
+                    transparent 3px,
+                    transparent 44px
+                ),
+                linear-gradient(180deg, #3c1c0b 0%, #7d4720 30%, #9b5b28 62%, #4a240e 100%);
+            box-shadow: inset 0 28px 60px rgba(24, 10, 3, 0.72);
+            border-top: 2px solid rgba(255, 210, 120, 0.35);
+        }
+
+        .stage-content-reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1.1s ease 0.45s, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.45s;
+        }
+        body.curtains-open .stage-content-reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Yarı Saydam Altın Kenarlı Cam/Bordo Program Kartı */
+        .gold-card {
+            background: rgba(22, 11, 7, 0.62);
+            border: 1px solid rgba(243, 212, 130, 0.48);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 236, 170, 0.16);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .schedule-fade {
+            animation: fadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* =========================================================
+           5. YUVARLAK ALTIN ÇERÇEVELİ LOGO ROZETLERİ
+        ========================================================= */
+        .logo-badge {
+            width: 3.35rem;
+            height: 3.35rem;
+            border-radius: 9999px;
+            background: #ffffff;
+            border: 2px solid #d4af37;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.68);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        @media (min-width: 640px) {
+            .logo-badge {
+                width: 4rem;
+                height: 4rem;
+            }
+        }
+        @media (min-width: 1024px) {
+            .logo-badge {
+                width: 4.75rem;
+                height: 4.75rem;
+            }
+        }
+        .logo-badge img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 9999px;
+            display: block;
+        }
+        .logo-badge-dark {
+            background: #0d0002;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-gold-base selection:text-crimson-deepest">
+
+    <div class="fixed top-3 right-3 z-[60] inline-flex items-center gap-0.5 rounded-full border border-gold-base/50 bg-crimson-deep/95 p-1 shadow-lg backdrop-blur-md" role="group" data-i18n-aria-label="language.switch">
+        <button id="language-tr" type="button" onclick="setLanguage('tr')" aria-pressed="true" class="px-3 py-1 rounded-full text-[10px] font-semibold tracking-wider transition-all">TR</button>
+        <button id="language-en" type="button" onclick="setLanguage('en')" aria-pressed="false" class="px-3 py-1 rounded-full text-[10px] font-semibold tracking-wider transition-all">EN</button>
+    </div>
+
+    <!-- =========================================================
+         AÇIK HALDE SAĞ VE SOLDA KALAN TOPLANMIŞ KADİFE PERDELER
+    ========================================================= -->
+    <div class="draped-curtain draped-curtain-left" aria-hidden="true">
+        <svg viewBox="0 0 240 1000" preserveAspectRatio="none" class="w-full h-full drop-shadow-[10px_0_26px_rgba(0,0,0,0.92)]">
+            <defs>
+                <linearGradient id="velvetBody" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#140002" />
+                    <stop offset="22%" stop-color="#2b0004" />
+                    <stop offset="46%" stop-color="#63000d" />
+                    <stop offset="68%" stop-color="#4a0009" />
+                    <stop offset="86%" stop-color="#1f0003" />
+                    <stop offset="100%" stop-color="#140002" />
+                </linearGradient>
+                <linearGradient id="velvetHighlight" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#140002" stop-opacity="0.92"/>
+                    <stop offset="38%" stop-color="#63000d" stop-opacity="0.35"/>
+                    <stop offset="65%" stop-color="#1f0003" stop-opacity="0.88"/>
+                    <stop offset="100%" stop-color="#4a0009" stop-opacity="0.4"/>
+                </linearGradient>
+                <linearGradient id="ropeGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#f3e5ab"/>
+                    <stop offset="35%" stop-color="#d4af37"/>
+                    <stop offset="72%" stop-color="#9e7c1c"/>
+                    <stop offset="100%" stop-color="#5e430b"/>
+                </linearGradient>
+                <linearGradient id="tasselFringe" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#5e430b"/>
+                    <stop offset="32%" stop-color="#f3e5ab"/>
+                    <stop offset="62%" stop-color="#9e7c1c"/>
+                    <stop offset="100%" stop-color="#4d3508"/>
+                </linearGradient>
+            </defs>
+
+            <path d="M 0,0 L 235,0 C 195,210 152,415 96,555 C 142,695 148,855 112,1000 L 0,1000 Z" fill="url(#velvetBody)"/>
+            <path d="M 0,0 L 185,0 C 155,215 118,420 76,555 C 110,695 116,855 82,1000 L 0,1000 Z" fill="url(#velvetHighlight)"/>
+            <path d="M 22,0 C 42,220 46,420 34,555 C 52,695 54,855 34,1000" stroke="#140002" stroke-width="18" stroke-opacity="0.78" fill="none"/>
+            <path d="M 68,0 C 80,220 72,420 52,555 C 78,695 82,855 58,1000" stroke="#63000d" stroke-width="12" stroke-opacity="0.48" fill="none"/>
+            <path d="M 118,0 C 118,220 98,420 70,555 C 102,695 106,855 78,1000" stroke="#140002" stroke-width="16" stroke-opacity="0.82" fill="none"/>
+            <path d="M 168,0 C 146,220 120,420 84,555 C 122,695 128,855 98,1000" stroke="#63000d" stroke-width="8" stroke-opacity="0.52" fill="none"/>
+            <path d="M 212,0 C 178,215 138,415 92,555 C 134,695 140,855 108,1000" stroke="#2b0004" stroke-width="10" stroke-opacity="0.65" fill="none"/>
+
+            <g class="tieback-group">
+                <path d="M -8,415 Q 48,498 102,552" stroke="#140002" stroke-width="20" stroke-linecap="round" fill="none" opacity="0.6"/>
+                <path d="M -8,408 Q 48,492 100,548" stroke="url(#ropeGold)" stroke-width="14" stroke-linecap="round" fill="none"/>
+                <path d="M -8,408 Q 48,492 100,548" stroke="#f3e5ab" stroke-width="5" stroke-dasharray="7,8" stroke-linecap="round" fill="none" opacity="0.8"/>
+                <path d="M -8,408 Q 48,492 100,548" stroke="#5e430b" stroke-width="3" stroke-dasharray="4,11" stroke-linecap="round" fill="none" opacity="0.7"/>
+
+                <g transform="translate(96, 546)">
+                    <circle cx="0" cy="0" r="10" fill="url(#ropeGold)" stroke="#4d3508" stroke-width="1.4"/>
+                    <rect x="-8" y="8" width="16" height="8" rx="4" fill="url(#ropeGold)"/>
+                    <path d="M -10,16 L 10,16 L 16,32 L -16,32 Z" fill="url(#ropeGold)"/>
+                    <ellipse cx="0" cy="33" rx="16" ry="4.5" fill="#9e7c1c"/>
+                    <path d="M -16,34 L -20,92 L 20,92 L 16,34 Z" fill="url(#tasselFringe)"/>
+                    <line x1="-10" y1="36" x2="-12" y2="92" stroke="#4d3508" stroke-width="1.4" opacity="0.65"/>
+                    <line x1="-3" y1="36" x2="-4" y2="92" stroke="#f3e5ab" stroke-width="1.4" opacity="0.55"/>
+                    <line x1="4" y1="36" x2="5" y2="92" stroke="#4d3508" stroke-width="1.4" opacity="0.65"/>
+                    <line x1="11" y1="36" x2="13" y2="92" stroke="#f3e5ab" stroke-width="1.2" opacity="0.45"/>
+                </g>
+            </g>
+        </svg>
+    </div>
+
+    <div class="draped-curtain draped-curtain-right" aria-hidden="true">
+        <svg viewBox="0 0 240 1000" preserveAspectRatio="none" class="w-full h-full drop-shadow-[-10px_0_26px_rgba(0,0,0,0.92)]" style="transform: scaleX(-1);">
+            <path d="M 0,0 L 235,0 C 195,210 152,415 96,555 C 142,695 148,855 112,1000 L 0,1000 Z" fill="url(#velvetBody)"/>
+            <path d="M 0,0 L 185,0 C 155,215 118,420 76,555 C 110,695 116,855 82,1000 L 0,1000 Z" fill="url(#velvetHighlight)"/>
+            <path d="M 22,0 C 42,220 46,420 34,555 C 52,695 54,855 34,1000" stroke="#140002" stroke-width="18" stroke-opacity="0.78" fill="none"/>
+            <path d="M 68,0 C 80,220 72,420 52,555 C 78,695 82,855 58,1000" stroke="#63000d" stroke-width="12" stroke-opacity="0.48" fill="none"/>
+            <path d="M 118,0 C 118,220 98,420 70,555 C 102,695 106,855 78,1000" stroke="#140002" stroke-width="16" stroke-opacity="0.82" fill="none"/>
+            <path d="M 168,0 C 146,220 120,420 84,555 C 122,695 128,855 98,1000" stroke="#63000d" stroke-width="8" stroke-opacity="0.52" fill="none"/>
+            <path d="M 212,0 C 178,215 138,415 92,555 C 134,695 140,855 108,1000" stroke="#2b0004" stroke-width="10" stroke-opacity="0.65" fill="none"/>
+
+            <g class="tieback-group">
+                <path d="M -8,415 Q 48,498 102,552" stroke="#140002" stroke-width="20" stroke-linecap="round" fill="none" opacity="0.6"/>
+                <path d="M -8,408 Q 48,492 100,548" stroke="url(#ropeGold)" stroke-width="14" stroke-linecap="round" fill="none"/>
+                <path d="M -8,408 Q 48,492 100,548" stroke="#f3e5ab" stroke-width="5" stroke-dasharray="7,8" stroke-linecap="round" fill="none" opacity="0.8"/>
+                <path d="M -8,408 Q 48,492 100,548" stroke="#5e430b" stroke-width="3" stroke-dasharray="4,11" stroke-linecap="round" fill="none" opacity="0.7"/>
+
+                <g transform="translate(96, 546)">
+                    <circle cx="0" cy="0" r="10" fill="url(#ropeGold)" stroke="#4d3508" stroke-width="1.4"/>
+                    <rect x="-8" y="8" width="16" height="8" rx="4" fill="url(#ropeGold)"/>
+                    <path d="M -10,16 L 10,16 L 16,32 L -16,32 Z" fill="url(#ropeGold)"/>
+                    <ellipse cx="0" cy="33" rx="16" ry="4.5" fill="#9e7c1c"/>
+                    <path d="M -16,34 L -20,92 L 20,92 L 16,34 Z" fill="url(#tasselFringe)"/>
+                    <line x1="-10" y1="36" x2="-12" y2="92" stroke="#4d3508" stroke-width="1.4" opacity="0.65"/>
+                    <line x1="-3" y1="36" x2="-4" y2="92" stroke="#f3e5ab" stroke-width="1.4" opacity="0.55"/>
+                    <line x1="4" y1="36" x2="5" y2="92" stroke="#4d3508" stroke-width="1.4" opacity="0.65"/>
+                    <line x1="11" y1="36" x2="13" y2="92" stroke="#f3e5ab" stroke-width="1.2" opacity="0.45"/>
+                </g>
+            </g>
+        </svg>
+    </div>
+
+    <!-- =========================================================
+         KAPALI PERDELER (TAM EKRAN AĞIR KADİFE)
+    ========================================================= -->
+    <div class="curtain-stage-layer">
+        <div class="curtain-panel curtain-panel-left" onclick="openCurtains()"></div>
+        <div class="curtain-panel curtain-panel-right" onclick="openCurtains()"></div>
+    </div>
+    <div class="seam-glow"></div>
+
+    <!-- Kapalı Perde Üzerindeki Karşılama Ekranı -->
+    <div class="curtain-overlay" onclick="openCurtains()">
+        <div class="max-w-md mx-auto flex flex-col items-center space-y-5">
+            <div class="h-[1px] w-24 bg-gradient-to-r from-transparent via-gold-base to-transparent opacity-85"></div>
+
+            <p data-i18n="campus" class="text-xs sm:text-sm tracking-[0.26em] uppercase text-gold-light font-medium drop-shadow">
+                ODTÜ KUZEY KIBRIS KAMPÜSÜ
+            </p>
+
+            <h1 class="font-serif text-4xl sm:text-5xl font-bold text-cream leading-tight drop-shadow-[0_4px_18px_rgba(0,0,0,0.95)]">
+                <span data-i18n="festivalPrefix">15. Sahne</span><br>
+                <span data-i18n="festivalTitle" class="italic font-normal text-gold-light">Sanatları Şenliği</span>
+            </h1>
+
+            <div class="pt-3">
+                <button
+                    type="button"
+                    onclick="event.stopPropagation(); openCurtains();"
+                    class="btn-gold-outline px-9 py-3.5 rounded-full font-semibold text-xs sm:text-sm tracking-[0.22em] uppercase active:scale-95 cursor-pointer"
+                    data-i18n="openCurtain"
+                >
+                    PERDEYİ AÇ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         AYDINLIK SAHNE & AHŞAP PARKE ZEMİN KATMANLARI
+    ========================================================= -->
+    <div class="stage-spotlight" aria-hidden="true"></div>
+    <div class="stage-floor-container" aria-hidden="true">
+        <div class="stage-floor-surface"></div>
+    </div>
+
+    <!-- =========================================================
+         ANA SAHNE & PROGRAM AKIŞI
+    ========================================================= -->
+    <main class="stage-backdrop relative z-10 pt-4 pb-12 px-8 sm:px-10 lg:px-12">
+        <div class="stage-content-reveal max-w-5xl mx-auto">
+
+            <!-- Üst Kontrol: Mobilde Başlığın Üstünde Kendi Boş Alanında -->
+            <div class="w-full flex justify-end mb-3">
+                <button
+                    id="closeCurtainBtn"
+                    type="button"
+                    onclick="closeCurtains()"
+                    class="px-3.5 py-1.5 rounded-full bg-crimson-deep/90 border border-gold-base/45 text-gold-light text-[10px] sm:text-[11px] font-medium tracking-[0.16em] uppercase backdrop-blur-md hover:bg-crimson-rich active:scale-95 transition-all cursor-pointer shadow-lg opacity-0 pointer-events-none"
+                    data-i18n="closeCurtain"
+                >
+                    Perdeyi Kapat
+                </button>
+            </div>
+
+            <!-- Üst Başlık -->
+            <header class="text-center mb-6 px-1">
+                <p data-i18n="campus" class="text-[10px] sm:text-xs tracking-[0.22em] uppercase text-gold-base font-medium mb-1.5">
+                    ODTÜ KUZEY KIBRIS KAMPÜSÜ
+                </p>
+                <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-cream leading-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]">
+                    <span data-i18n="festivalPrefix">15. Sahne</span> <span data-i18n="festivalTitle" class="italic font-normal text-gold-light">Sanatları Şenliği</span>
+                </h1>
+
+                <div class="flex items-center justify-center gap-3 my-2.5">
+                    <div class="h-[1px] w-10 sm:w-14 bg-gradient-to-r from-transparent to-gold-base/70"></div>
+                    <span data-i18n="scheduleTitle" class="font-serif italic text-gold-light text-sm sm:text-base">Program Akışı</span>
+                    <div class="h-[1px] w-10 sm:w-14 bg-gradient-to-l from-transparent to-gold-base/70"></div>
+                </div>
+
+                <!-- Salon Başlığı -->
+                <div class="flex flex-col items-center my-2.5">
+                    <p class="font-serif text-base sm:text-xl lg:text-2xl font-bold text-cream tracking-wide drop-shadow-[0_2px_12px_rgba(212,175,55,0.4)] flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5 text-gold-base shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10z" />
+                            <circle cx="12" cy="11" r="2.2" />
+                        </svg>
+                        <span data-i18n="hall">KKM - Rauf Raif Denktaş Salonu</span>
+                    </p>
+                </div>
+
+                <!-- Ek Otobüs Seferleri Notu -->
+                <div class="mt-3 max-w-md mx-auto px-3.5 py-2.5 rounded-xl bg-crimson-deep/75 border border-gold-base/40 backdrop-blur-sm shadow-lg">
+                    <p class="text-[11px] sm:text-xs text-gold-light leading-relaxed flex items-start justify-center gap-2 text-left sm:text-center">
+                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold-base shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="4" y="3" width="16" height="14" rx="3" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 11h16M8 17v2m8-2v2M7 21h2m6 0h2M8 14h.01M16 14h.01" />
+                        </svg>
+                        <span data-i18n="busNote">
+                            ODTÜ-Güzelyurt otobüs seferlerine ek olarak saat 23.00 ve 23.30'da ilave seferlerimiz vardır! İyi Seyirler Dileriz :)
+                        </span>
+                    </p>
+                </div>
+            </header>
+
+            <!-- MASAÜSTÜ 3 SÜTUN / MOBİL DİKEY AKIŞ -->
+            <div class="flex flex-col lg:flex-row items-center lg:items-start justify-center gap-5 lg:gap-8 w-full">
+
+                <!-- SOL LOGO SÜTUNU (Masaüstü: Dikey 5'li) -->
+                <aside class="hidden lg:flex flex-col items-center justify-center gap-4 pt-2 shrink-0" data-i18n-aria-label="logos.left">
+                    <div class="logo-badge logo-badge-dark" data-i18n-title="societies.musical">
+                        <img src="Müzikal Logo.jpeg" data-i18n-alt="societies.musical" onerror="this.onerror=null;this.src='https://placehold.co/120x120/1f0004/f3e5ab?text=MUSES';">
+                    </div>
+                    <div class="logo-badge logo-badge-dark" data-i18n-title="societies.theatre">
+                        <img src="TiyatrOdtü Logo.png" data-i18n-alt="societies.theatre" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/120x120/1f0004/f3e5ab?text=Tiyatro';">
+                    </div>
+                    <div class="logo-badge" data-i18n-title="societies.cyprusCulture">
+                        <img src="Kıbrıs Kültür Logo.jpeg" data-i18n-alt="societies.cyprusCulture" onerror="this.onerror=null;this.src='https://placehold.co/120x120/1f0004/f3e5ab?text=KKT';">
+                    </div>
+                    <div class="logo-badge border-dashed border-gold-base/70 bg-black/35" data-i18n-title="logos.newLeft">
+                        <!-- Yeni Sol Logo (KKT ile Fotoğrafçılık arası): <img src="yeni-sol.png" alt="Topluluk Logosu"> -->
+                    </div>
+                    <div class="logo-badge logo-badge-dark" data-i18n-title="societies.photography">
+                        <img src="FotOdtü Logo.png" data-i18n-alt="societies.photography" class="w-full h-full object-contain p-1.5" onerror="this.onerror=null;this.src='https://placehold.co/120x120/1f0004/f3e5ab?text=FOTO';">
+                    </div>
+                </aside>
+
+                <!-- ORTA PROGRAM AKIŞI -->
+                <div class="w-full max-w-md min-w-0">
+                    <!-- Gün Sekmeleri -->
+                    <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-crimson-deep/90 border border-gold-base/35 mb-4 shadow-lg">
+                        <button
+                            id="tab-day1"
+                            type="button"
+                            onclick="switchDay(1)"
+                            class="py-2 sm:py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold tracking-wide transition-all duration-300 bg-gradient-to-r from-gold-bronze via-gold-base to-gold-bronze text-crimson-deepest shadow-md cursor-pointer"
+                        >
+                            <span data-i18n="day1">19 Aralık Cumartesi</span>
+                        </button>
+                        <button
+                            id="tab-day2"
+                            type="button"
+                            onclick="switchDay(2)"
+                            class="py-2 sm:py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold tracking-wide transition-all duration-300 text-cream/75 hover:text-gold-light cursor-pointer"
+                        >
+                            <span data-i18n="day2">20 Aralık Pazar</span>
+                        </button>
+                    </div>
+
+                    <!-- Program Akışı Kartı -->
+                    <section class="gold-card rounded-2xl p-4 sm:p-5 mb-4">
+                        <div id="schedule-day1" class="schedule-fade space-y-3"></div>
+                        <div id="schedule-day2" class="hidden space-y-3"></div>
+                    </section>
+
+                    <!-- Fuaye Etkinlikleri -->
+                    <section class="gold-card rounded-2xl p-4 sm:p-5">
+                        <div class="mb-3 pb-2 border-b border-gold-base/25">
+                            <h2 data-i18n="foyerTitle" class="font-serif text-base sm:text-lg text-gold-light font-semibold">
+                                Fuaye Etkinlikleri
+                            </h2>
+                        </div>
+
+                        <ul class="space-y-2 text-xs sm:text-sm text-cream/90">
+                            <li class="flex items-start gap-2">
+                                <span class="w-1.5 h-1.5 rounded-full bg-gold-base mt-1.5 shrink-0"></span>
+                                <div>
+                                    <strong data-i18n="societies.photography" class="text-gold-light font-semibold">Fotoğrafçılık Topluluğu</strong>:
+                                    <span data-i18n="foyer.photography" class="text-cream/85"> Fotoğraf Sergisi, Baskı ve Satış Alanı</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="w-1.5 h-1.5 rounded-full bg-gold-base mt-1.5 shrink-0"></span>
+                                <div>
+                                    <strong data-i18n="societies.fineArts" class="text-gold-light font-semibold">Güzel Sanatlar Topluluğu:</strong>
+                                    <span data-i18n="foyer.fineArts" class="text-cream/85"> Sanat Sergisi</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </section>
+                </div>
+
+                <!-- SAĞ LOGO SÜTUNU (Masaüstü: Dikey 5'li) -->
+                <aside class="hidden lg:flex flex-col items-center justify-center gap-4 pt-2 shrink-0" data-i18n-aria-label="logos.right">
+                    <div class="logo-badge" data-i18n-title="societies.music">
+                        <img src="Müzik Logo.jpeg" data-i18n-alt="societies.music" onerror="this.onerror=null;this.src='https://placehold.co/120x120/1f0004/f3e5ab?text=MÜZİK';">
+                    </div>
+                    <div class="logo-badge" data-i18n-title="societies.choir">
+                        <img src="Koro Logo.jpeg" data-i18n-alt="societies.choir" onerror="this.onerror=null;this.src='https://placehold.co/120x120/1f0004/f3e5ab?text=KORO';">
+                    </div>
+                    <div class="logo-badge logo-badge-dark" data-i18n-title="societies.dance">
+                        <img src="Dans Logo.png" data-i18n-alt="societies.dance" onerror="this.onerror=null;this.src='https://placehold.co/120x120/1f0004/f3e5ab?text=DANS';">
+                    </div>
+                    <div class="logo-badge" data-i18n-title="societies.career">
+                        <img src="Kariyer ve İşletme Logo.png" data-i18n-alt="societies.career" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/120x120/1f0004/f3e5ab?text=KİK';">
+                    </div>
+                    <div class="logo-badge border-dashed border-gold-base/70 bg-black/35" data-i18n-title="logos.newRight">
+                        <!-- Yeni Sağ Logo (KİK altı): <img src="yeni-sag.png" alt="Topluluk Logosu"> -->
+                    </div>
+                </aside>
+
+            </div>
+
+            <!-- MOBİL LOGO ALANI: 5'er yuvarlak logoluk 2 yatay sıra -->
+            <section class="lg:hidden w-full max-w-md mx-auto mt-6 space-y-3" data-i18n-aria-label="logos.all">
+                <!-- Üst Sıra (Sol 5'li) -->
+                <div class="grid grid-cols-5 gap-2 place-items-center">
+                    <div class="logo-badge logo-badge-dark" data-i18n-title="societies.musical">
+                        <img src="Müzikal Logo.jpeg" data-i18n-alt="societies.musical" onerror="this.onerror=null;this.src='https://placehold.co/120x120/1f0004/f3e5ab?text=MUSES';">
+                    </div>
+                    <div class="logo-badge logo-badge-dark" data-i18n-title="societies.theatre">
+                        <img src="TiyatrOdtü Logo.png" data-i18n-alt="societies.theatre" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/120x120/1f0004/f3e5ab?text=Tiyatro';">
+                    </div>
+                    <div class="logo-badge" data-i18n-title="societies.cyprusCulture">
+                        <img src="Kıbrıs Kültür Logo.jpeg" data-i18n-alt="societies.cyprusCulture" onerror="this.onerror=null;this.src='https://placehold.co/120x120/1f0004/f3e5ab?text=KKT';">
+                    </div>
+                    <div class="logo-badge border-dashed border-gold-base/70 bg-black/35" data-i18n-title="logos.newLeft">
+                        <!-- Yeni Sol Logo (KKT ile Fotoğrafçılık arası): <img src="yeni-sol.png" alt="Topluluk Logosu"> -->
+                    </div>
+                    <div class="logo-badge logo-badge-dark" data-i18n-title="societies.photography">
+                        <img src="FotOdtü Logo.png" data-i18n-alt="societies.photography" class="w-full h-full object-contain p-1.5" onerror="this.onerror=null;this.src='https://placehold.co/120x120/1f0004/f3e5ab?text=FOTO';">
+                    </div>
+                </div>
+                <!-- Alt Sıra (Sağ 5'li) -->
+                <div class="grid grid-cols-5 gap-2 place-items-center">
+                    <div class="logo-badge" data-i18n-title="societies.music">
+                        <img src="Müzik Logo.jpeg" data-i18n-alt="societies.music" onerror="this.onerror=null;this.src='https://placehold.co/120x120/1f0004/f3e5ab?text=MÜZİK';">
+                    </div>
+                    <div class="logo-badge" data-i18n-title="societies.choir">
+                        <img src="Koro Logo.jpeg" data-i18n-alt="societies.choir" onerror="this.onerror=null;this.src='https://placehold.co/120x120/1f0004/f3e5ab?text=KORO';">
+                    </div>
+                    <div class="logo-badge logo-badge-dark" data-i18n-title="societies.dance">
+                        <img src="Dans Logo.png" data-i18n-alt="societies.dance" onerror="this.onerror=null;this.src='https://placehold.co/120x120/1f0004/f3e5ab?text=DANS';">
+                    </div>
+                    <div class="logo-badge" data-i18n-title="societies.career">
+                        <img src="Kariyer ve İşletme Logo.png" data-i18n-alt="societies.career" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/120x120/1f0004/f3e5ab?text=KİK';">
+                    </div>
+                    <div class="logo-badge border-dashed border-gold-base/70 bg-black/35" data-i18n-title="logos.newRight">
+                        <!-- Yeni Sağ Logo (KİK altı): <img src="yeni-sag.png" alt="Topluluk Logosu"> -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Alt Bilgi -->
+            <footer class="text-center mt-8 pb-4">
+                <p class="text-[11px] sm:text-xs text-cream/70 drop-shadow tracking-wide">
+                    <span data-i18n="footer">ODTÜ Kuzey Kıbrıs Kampüsü • 2026</span>
+                </p>
+            </footer>
+        </div>
+    </main>
+
+    <script>
+        const translations = {
+            tr: {
+                pageTitle: "ODTÜ KKK - 15. Sahne Sanatları Şenliği",
+                campus: "ODTÜ KUZEY KIBRIS KAMPÜSÜ",
+                festivalPrefix: "15. Sahne",
+                festivalTitle: "Sanatları Şenliği",
+                openCurtain: "PERDEYİ AÇ",
+                closeCurtain: "Perdeyi Kapat",
+                scheduleTitle: "Program Akışı",
+                hall: "KKM - Rauf Raif Denktaş Salonu",
+                busNote: "ODTÜ-Güzelyurt otobüs seferlerine ek olarak saat 23.00 ve 23.30'da ilave seferlerimiz vardır! İyi Seyirler Dileriz :)",
+                day1: "19 Aralık Cumartesi",
+                day2: "20 Aralık Pazar",
+                foyerTitle: "Fuaye Etkinlikleri",
+                "foyer.photography": " Fotoğraf Sergisi, Baskı ve Satış Alanı",
+                "foyer.fineArts": " Sanat Sergisi",
+                footer: "ODTÜ Kuzey Kıbrıs Kampüsü • 2026",
+                "language.switch": "Dil seçimi",
+                "logos.left": "Sol Topluluk Logoları",
+                "logos.right": "Sağ Topluluk Logoları",
+                "logos.all": "Topluluk Logoları",
+                "logos.newLeft": "Yeni Sol Logo Alanı",
+                "logos.newRight": "Yeni Sağ Logo Alanı",
+                "societies.musical": "Müzikal Topluluğu",
+                "societies.theatre": "Tiyatro Topluluğu",
+                "societies.cyprusCulture": "Kıbrıs Kültür Topluluğu",
+                "societies.photography": "Fotoğrafçılık Topluluğu",
+                "societies.music": "Müzik Topluluğu",
+                "societies.choir": "Rektörlük Çok Sesli Korosu",
+                "societies.dance": "Dans Topluluğu",
+                "societies.career": "Kariyer ve İşletme",
+                "societies.fineArts": "Güzel Sanatlar Topluluğu:",
+                "event.radio": "Radyo Topluluğu Video Gösterimi",
+                "event.choir": "Rektörlük Çok Sesli Korosu Dinletisi",
+                "event.cyprusCulture": "Kıbrıs Kültür Topluluğu Gösterisi",
+                "event.latinDance": "Dans Topluluğu Latin Dans Gösterisi",
+                "event.theatre": "Tiyatro Topluluğu Gösterisi",
+                "event.break": "ARA",
+                "event.music": "Müzik Topluluğu Performansı",
+                "event.raffle": "Kariyer ve İşletme Çekilişi",
+                "event.end": "Gün Sonu",
+                "event.musical": "Müzikal Topluluğu Gösterisi",
+                "event.modernDance": "Dans Topluluğu Modern Dans Gösterisi",
+                "event.backstage": "Genel Sahne Arkası Videosu"
+            },
+            en: {
+                pageTitle: "METU NCC - 15th Performing Arts Festival",
+                campus: "METU NORTHERN CYPRUS CAMPUS",
+                festivalPrefix: "15th",
+                festivalTitle: "Performing Arts Festival",
+                openCurtain: "OPEN THE CURTAIN",
+                closeCurtain: "Close the curtain",
+                scheduleTitle: "Festival Schedule",
+                hall: "METU NCC - Rauf Raif Denktaş Hall",
+                busNote: "In addition to the METU–Güzelyurt bus service, extra buses will run at 23:00 and 23:30. Enjoy the show! :)",
+                day1: "Saturday, December 19",
+                day2: "Sunday, December 20",
+                foyerTitle: "Foyer Activities",
+                "foyer.photography": " Photography Exhibition, Prints and Sales Area",
+                "foyer.fineArts": " Art Exhibition",
+                footer: "METU Northern Cyprus Campus • 2026",
+                "language.switch": "Language selection",
+                "logos.left": "Left-side society logos",
+                "logos.right": "Right-side society logos",
+                "logos.all": "Society logos",
+                "logos.newLeft": "New left logo area",
+                "logos.newRight": "New right logo area",
+                "societies.musical": "Musical Theatre Society",
+                "societies.theatre": "Theatre Society",
+                "societies.cyprusCulture": "Cyprus Culture Society",
+                "societies.photography": "Photography Society",
+                "societies.music": "Music Society",
+                "societies.choir": "Rectorate Polyphonic Choir",
+                "societies.dance": "Dance Society",
+                "societies.career": "Career and Business Society",
+                "societies.fineArts": "Fine Arts Society:",
+                "event.radio": "Radio Society Video Screening",
+                "event.choir": "Rectorate Polyphonic Choir Performance",
+                "event.cyprusCulture": "Cyprus Culture Society Performance",
+                "event.latinDance": "Dance Society Latin Dance Performance",
+                "event.theatre": "Theatre Society Performance",
+                "event.break": "BREAK",
+                "event.music": "Music Society Performance",
+                "event.raffle": "Career and Business Society Raffle",
+                "event.end": "End of Day",
+                "event.musical": "Musical Theatre Society Performance",
+                "event.modernDance": "Dance Society Contemporary Dance Performance",
+                "event.backstage": "Festival Behind-the-Scenes Video"
+            }
+        };
+
+        let currentLanguage = "tr";
+
+        const scheduleData = {
+            day1: [
+                { time: "19:00", title: "event.radio", type: "normal" },
+                { time: "19:10", title: "event.choir", type: "normal" },
+                { time: "19:30", title: "event.cyprusCulture", type: "normal" },
+                { time: "19:55", title: "event.latinDance", type: "normal" },
+                { time: "20:00", title: "event.theatre", type: "normal" },
+                { time: "20:25", title: "event.break", type: "break" },
+                { time: "20:40", title: "event.music", type: "normal" },
+                { time: "21:40", title: "event.raffle", type: "normal" },
+                { time: "21:55", title: "event.end", type: "end" }
+            ],
+            day2: [
+                { time: "19:00", title: "event.radio", type: "normal" },
+                { time: "19:10", title: "event.music", type: "normal" },
+                { time: "20:30", title: "event.break", type: "break" },
+                { time: "20:45", title: "event.musical", type: "normal" },
+                { time: "21:05", title: "event.modernDance", type: "normal" },
+                { time: "21:10", title: "event.raffle", type: "normal" },
+                { time: "21:25", title: "event.theatre", type: "normal" },
+                { time: "21:50", title: "event.backstage", type: "normal" },
+                { time: "22:00", title: "event.end", type: "end" }
+            ]
+        };
+
+        function renderSchedule(containerId, items) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = items.map((item, index) => {
+                const isLast = index === items.length - 1;
+                const title = translations[currentLanguage][item.title];
+
+                if (item.type === "break") {
+                    return `
+                        <div class="relative flex items-center justify-center my-2 py-2.5 px-3 rounded-xl bg-gold-base/10 border border-gold-base/40">
+                            <span class="absolute left-3 font-serif text-sm sm:text-base font-bold text-gold-light">${item.time}</span>
+                            <span class="text-xs sm:text-sm font-semibold tracking-[0.22em] text-gold-light uppercase">${title}</span>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="relative flex items-start gap-3 sm:gap-4">
+                        <span class="font-serif text-sm sm:text-base font-semibold ${item.type === 'end' ? 'text-cream/60' : 'text-gold-base'} w-12 sm:w-14 shrink-0 pt-0.5">
+                            ${item.time}
+                        </span>
+                        <div class="relative flex flex-col items-center self-stretch">
+                            <span class="w-2.5 h-2.5 rounded-full ${item.type === 'end' ? 'bg-cream/40' : 'bg-gold-base'} ring-4 ring-gold-base/15 mt-1.5 z-10"></span>
+                            ${!isLast ? `<div class="w-[1px] flex-1 bg-gradient-to-b from-gold-base/50 to-gold-base/15 mt-1 -mb-4"></div>` : ''}
+                        </div>
+                        <div class="flex-1 pb-1.5 flex items-center">
+                            <span class="text-xs sm:text-sm font-medium ${item.type === 'end' ? 'text-cream/65 italic' : 'text-cream'} leading-snug">
+                                ${title}
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function setLanguage(language) {
+            currentLanguage = language === "en" ? "en" : "tr";
+            const copy = translations[currentLanguage];
+            document.documentElement.lang = currentLanguage;
+            document.title = copy.pageTitle;
+
+            document.querySelectorAll("[data-i18n]").forEach((element) => {
+                const value = copy[element.dataset.i18n];
+                if (value !== undefined) element.textContent = value;
+            });
+
+            ["aria-label", "alt", "title"].forEach((attribute) => {
+                document.querySelectorAll(`[data-i18n-${attribute}]`).forEach((element) => {
+                    const key = element.getAttribute(`data-i18n-${attribute}`);
+                    if (copy[key] !== undefined) element.setAttribute(attribute, copy[key]);
+                });
+            });
+
+            const languageButtons = [
+                { id: "language-tr", language: "tr" },
+                { id: "language-en", language: "en" }
+            ];
+            const activeClasses = ["bg-gradient-to-r", "from-gold-bronze", "via-gold-base", "to-gold-bronze", "text-crimson-deepest", "shadow-sm"];
+            const inactiveClasses = ["text-cream/70", "hover:text-gold-light"];
+
+            languageButtons.forEach(({ id, language: buttonLanguage }) => {
+                const button = document.getElementById(id);
+                const isActive = buttonLanguage === currentLanguage;
+                button.setAttribute("aria-pressed", String(isActive));
+                button.classList.remove(...activeClasses, ...inactiveClasses);
+                button.classList.add(...(isActive ? activeClasses : inactiveClasses));
+            });
+
+            renderSchedule("schedule-day1", scheduleData.day1);
+            renderSchedule("schedule-day2", scheduleData.day2);
+
+            try {
+                localStorage.setItem("sahnesanatlari-language", currentLanguage);
+            } catch (error) {
+                // Language switching still works when browser storage is unavailable.
+            }
+        }
+
+        function openCurtains() {
+            document.body.classList.add('curtains-open');
+            const closeBtn = document.getElementById('closeCurtainBtn');
+            closeBtn.classList.remove('opacity-0', 'pointer-events-none');
+        }
+
+        function closeCurtains() {
+            document.body.classList.remove('curtains-open');
+            const closeBtn = document.getElementById('closeCurtainBtn');
+            closeBtn.classList.add('opacity-0', 'pointer-events-none');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function switchDay(day) {
+            const tab1 = document.getElementById('tab-day1');
+            const tab2 = document.getElementById('tab-day2');
+            const sch1 = document.getElementById('schedule-day1');
+            const sch2 = document.getElementById('schedule-day2');
+
+            const activeClasses = ['bg-gradient-to-r', 'from-gold-bronze', 'via-gold-base', 'to-gold-bronze', 'text-crimson-deepest', 'shadow-md'];
+            const inactiveClasses = ['text-cream/75', 'hover:text-gold-light'];
+
+            if (day === 1) {
+                tab1.classList.add(...activeClasses);
+                tab1.classList.remove(...inactiveClasses);
+                tab2.classList.remove(...activeClasses);
+                tab2.classList.add(...inactiveClasses);
+
+                sch2.classList.add('hidden');
+                sch2.classList.remove('schedule-fade');
+                sch1.classList.remove('hidden');
+                void sch1.offsetWidth;
+                sch1.classList.add('schedule-fade');
+            } else {
+                tab2.classList.add(...activeClasses);
+                tab2.classList.remove(...inactiveClasses);
+                tab1.classList.remove(...activeClasses);
+                tab1.classList.add(...inactiveClasses);
+
+                sch1.classList.add('hidden');
+                sch1.classList.remove('schedule-fade');
+                sch2.classList.remove('hidden');
+                void sch2.offsetWidth;
+                sch2.classList.add('schedule-fade');
+            }
+        }
+
+        let savedLanguage = "tr";
+        try {
+            savedLanguage = localStorage.getItem("sahnesanatlari-language") || "tr";
+        } catch (error) {
+            // The default language is Turkish when browser storage is unavailable.
+        }
+        setLanguage(savedLanguage);
+    </script>
+</body>
+</html>
